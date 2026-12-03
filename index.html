@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>จดแปล</title>
+<meta name="theme-color" content="#3b1f4a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="จดแปล">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Literata:opsz,wght@7..72,500;7..72,700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: quiet study companion, a pencil and a highlighter beside an open book
+IDEA: a pocket dictionary page; the looked-up word gets a highlighter swipe like in a novel
+PICTURE: the big ruled writing line on top, and the highlighted headword card below it
+COLOUR and TYPE: book-cloth plum band, white page, highlighter yellow accent / Literata headwords + IBM Plex Sans Thai
+LAYOUT: writing band full width; result left, history and saved words right; stacks under 760px
+*/
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#170d1c);--ink:light-dark(#1d1520,#f3ecf5);--mute:light-dark(#6d6070,#b5a6ba);
+  --band:light-dark(#3b1f4a,#2a1535);--bandInk:#fff;--line:light-dark(#e7e0ea,#3a2a42);
+  --card:light-dark(#faf8fb,#21142a);--hi:light-dark(#fff04d,#c9b400);--hiInk:#1d1520;--acc:light-dark(#3b1f4a,#e3c9ef)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 16px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.top{background:var(--band);color:var(--bandInk);padding:calc(env(safe-area-inset-top) + 18px) max(4vw,16px) 26px}
+.brand{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 auto 10px;max-width:1240px}
+.brand h1{margin:0;font-size:22px;font-weight:600}.brand span{font-size:14px;opacity:.75}
+.write{position:relative;max-width:1240px;margin:0 auto;display:flex;gap:12px;align-items:stretch}
+.field{flex:1;position:relative;background:#fff;border-radius:18px;
+  background-image:linear-gradient(transparent calc(100% - 30px),#d9cfe0 calc(100% - 30px),#d9cfe0 calc(100% - 28px),transparent calc(100% - 28px))}
+#q{width:100%;height:120px;border:0;background:transparent;color:#1d1520;font:500 52px/1 Literata,Georgia,serif;padding:0 70px 22px 24px;border-radius:18px}
+#q::placeholder{color:#b4a8ba;font:400 26px/1 "IBM Plex Sans Thai",sans-serif}
+#clr{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:52px;height:52px;padding:0;border:0;background:#f0eaf3;color:#3b1f4a;font-size:26px;border-radius:50%}
+.hint{max-width:1240px;margin:10px auto 0;font-size:14px;opacity:.8}
+main{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;align-items:start}
+#res{min-height:300px}
+.hw{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin:4px 0 6px}
+.hw h2{margin:0;font:700 clamp(36px,6vw,52px)/1.05 Literata,Georgia,serif;overflow-wrap:anywhere}
+.hw h2 mark{background:linear-gradient(100deg,transparent 2%,var(--hi) 4%,var(--hi) 96%,transparent 98%) 0 62%/100% 58% no-repeat;color:inherit;padding:0 .12em;animation:swipe .5s ease-out}
+@keyframes swipe{from{background-size:0 58%}}
+@media(prefers-reduced-motion:reduce){.hw h2 mark{animation:none}}
+.lvl{font-size:15px;font-weight:600;padding:2px 12px;border-radius:999px;color:#fff;white-space:nowrap}
+.l1,.l2{background:#2f7d5b}.l3,.l4{background:#2364aa}.l5,.l6{background:#a8326e}
+.icon{width:48px;padding:0;font-size:20px}.icon.on{background:var(--hi);color:var(--hiInk);border-color:transparent}
+.via{color:var(--mute);margin:0 0 10px;font-size:15px}
+.via b{color:var(--ink)}
+.senses{list-style:none;margin:8px 0 0;padding:0}
+.senses li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 14px;padding:12px 0;border-top:1px solid var(--line)}
+.pos{color:var(--mute);font-size:15px;padding-top:3px}
+.th{font-size:22px;font-weight:500;line-height:1.45}
+.alt{color:var(--mute);font-size:16px}
+.syn{font-family:Literata,Georgia,serif;font-size:15px;color:var(--mute);font-style:italic}
+.block{margin-top:26px}
+.block h3{font-size:15px;font-weight:600;color:var(--mute);margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{font-family:Literata,Georgia,serif;font-size:17px}
+.empty{color:var(--mute);padding:30px 0}
+.empty strong{display:block;color:var(--ink);font-size:22px;font-weight:500;margin-bottom:6px}
+aside{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;position:sticky;top:16px}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{flex:1;border:0;background:transparent}
+.tabs button[aria-selected=true]{background:var(--band);color:#fff}
+.list{list-style:none;margin:0;padding:0;max-height:60vh;overflow:auto}
+.list li{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.list .go{flex:1;display:flex;justify-content:space-between;gap:10px;text-align:start;border:0;background:transparent;padding:8px 4px}
+.list .go span:first-child{font-family:Literata,Georgia,serif;font-size:18px}
+.list .go span:last-child{color:var(--mute);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}
+.list .x{border:0;background:transparent;color:var(--mute);width:44px;padding:0}
+.tools{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.tools button{flex:1;font-size:15px}
+.note{color:var(--mute);font-size:14px;padding:12px 4px}
+.load{max-width:1240px;margin:0 auto;padding:30px max(4vw,16px)}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;max-width:420px}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) calc(env(safe-area-inset-bottom) + 30px);color:var(--mute);font-size:13px}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}aside{position:static}#q{height:96px;font-size:40px}.senses li{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><h1>จดแปล</h1><span>อังกฤษ → ไทย · A1–C2</span></div>
+  <div class="write">
+    <div class="field">
+      <input id="q" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" placeholder="เขียนคำภาษาอังกฤษตรงนี้" aria-label="คำที่ต้องการแปล">
+      <button id="clr" type="button" aria-label="ล้างคำ">×</button>
+    </div>
+  </div>
+  <p class="hint">ใช้ Apple Pencil เขียนลงในช่องได้เลย · ขีดฆ่าเพื่อลบ · แตะช่องแล้วเขียนทับเพื่อค้นคำใหม่</p>
+</header>
+
+<div id="loading" class="load"><p id="lmsg">กำลังโหลดคลังคำศัพท์…</p><div class="bar"><i id="lbar"></i></div></div>
+
+<main id="app" hidden>
+  <section id="res" aria-live="polite"></section>
+  <aside>
+    <div class="tabs" role="tablist">
+      <button id="tH" role="tab" aria-selected="true">ประวัติ</button>
+      <button id="tS" role="tab" aria-selected="false">คำที่บันทึก</button>
+    </div>
+    <ul id="list" class="list"></ul>
+    <div class="tools"><button id="copy">คัดลอกรายการ</button><button id="wipe">ล้างรายการ</button></div>
+  </aside>
+</main>
+
+<footer>This product is created by the adaptation of LEXiTRON developed by NECTEC (http://www.nectec.or.th/). ระดับ CEFR เป็นค่าประมาณจาก cefrpy · การแปลงรูปคำจาก LemmInflect</footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LV = ['', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+const POS = {n:'คำนาม',v:'กริยา',vt:'กริยา (มีกรรม)',vi:'กริยา (ไม่มีกรรม)','vt, vi':'กริยา','vi, vt':'กริยา',adj:'คุณศัพท์',adv:'กริยาวิเศษณ์',
+  prep:'บุพบท',conj:'สันธาน',pron:'สรรพนาม',int:'อุทาน',aux:'กริยาช่วย',det:'ตัวกำหนด',art:'คำนำหน้านาม',phrv:'กริยาวลี',
+  idm:'สำนวน',sl:'คำสแลง',abbr:'คำย่อ',prf:'คำอุปสรรค',suf:'คำปัจจัย',dm:'คำเชื่อม'};
+
+let W = {}, F = {}, KEYS = [], PHR = {};
+let tab = 'h', cur = null, typeTimer = 0, histTimer = 0;
+
+// Local storage helpers: may be unavailable, so fail quietly
+const load = k => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch (e) { return []; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+let hist = load('jp_hist'), saved = load('jp_saved');
+
+function norm(q) {
+  return q.toLowerCase().replace(/[’‘`]/g, "'").replace(/\s+/g, ' ')
+    .replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, '').trim();
+}
+
+// Return headwords to show: the word itself and/or its base form
+function find(q) {
+  const out = [];
+  if (W[q]) out.push(q);
+  let base = F[q];
+  if (!base && q.endsWith("'s")) base = q.slice(0, -2);
+  if (!base && q.endsWith("s'")) base = q.slice(0, -1);
+  if (base && W[base] && base !== q) out.push(base);
+  return out;
+}
+
+// Bounded Levenshtein distance: stops early when it exceeds max
+function dist(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = Array.from({length: b.length + 1}, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i]; let best = i;
+    for (let j = 1; j <= b.length; j++) {
+      row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (row[j] < best) best = row[j];
+    }
+    if (best > max) return max + 1;
+    prev = row;
+  }
+  return prev[b.length];
+}
+
+// Suggestions for misread handwriting: close spellings, common words first
+function suggest(q) {
+  const max = q.length <= 4 ? 1 : 2, hits = [];
+  for (const k of KEYS) {
+    if (k.includes(' ')) continue;
+    const d = dist(q, k, max);
+    if (d <= max) hits.push([d, W[k][0] || 7, k]);
+  }
+  hits.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const pre = [];
+  for (const k of KEYS) { if (k.startsWith(q) && k !== q) { pre.push(k); if (pre.length > 40) break; } }
+  pre.sort((a, b) => (W[a][0] || 7) - (W[b][0] || 7) || a.length - b.length);
+  return {near: hits.slice(0, 10).map(h => h[2]), pre: pre.slice(0, 10)};
+}
+
+function senseHTML(s) {
+  const [pos, th, alts, syn] = s;
+  return `<li><div class="pos">${esc(POS[pos] || pos || '')}</div><div>
+    <div class="th">${esc(th)}</div>
+    ${alts && alts.length ? `<div class="alt">${esc(alts.join(', '))}</div>` : ''}
+    ${syn ? `<div class="syn">≈ ${esc(syn)}</div>` : ''}</div></li>`;
+}
+
+function entryHTML(w, primary) {
+  const [lv, senses] = W[w];
+  const main = senses.filter(s => !['phrv', 'idm'].includes(s[0]));
+  const shown = main.length ? main : senses;
+  const on = saved.some(x => x.w === w);
+  return `<div class="hw">
+      ${primary ? `<h2><mark>${esc(w)}</mark></h2>` : `<h2 style="font-size:34px">${esc(w)}</h2>`}
+      ${lv ? `<span class="lvl l${lv}" title="ระดับ CEFR โดยประมาณ">${LV[lv]}</span>` : ''}
+      <button class="icon" data-say="${esc(w)}" aria-label="ฟังเสียง"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="pointer-events:none"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+      <button class="icon ${on ? 'on' : ''}" data-star="${esc(w)}" aria-label="บันทึกคำ">${on ? '★' : '☆'}</button>
+    </div>
+    <ul class="senses">${shown.map(senseHTML).join('')}</ul>`;
+}
+
+function chips(title, words) {
+  if (!words.length) return '';
+  return `<div class="block"><h3>${esc(title)}</h3><div class="chips">${words.map(w => `<button data-go="${esc(w)}">${esc(w)}</button>`).join('')}</div></div>`;
+}
+
+function render(raw) {
+  const q = norm(raw), res = $('res');
+  clearTimeout(histTimer);
+  if (!q) { cur = null; res.innerHTML = `<div class="empty"><strong>พร้อมแปลแล้ว</strong>เขียนคำที่เจอในหนังสือลงในช่องด้านบน ระบบจะแปลงคำที่ผันรูปแล้ว เช่น ran, children, studied กลับเป็นรูปพื้นฐานให้เอง</div>`; return; }
+  const found = find(q);
+  if (!found.length) {
+    cur = null;
+    const s = suggest(q);
+    res.innerHTML = `<div class="empty"><strong>ไม่พบ “${esc(q)}”</strong>ระบบอาจอ่านลายมือผิด ลองแตะคำที่ใกล้เคียงด้านล่าง</div>` +
+      chips('คำที่สะกดใกล้เคียง', s.near) + chips('คำที่ขึ้นต้นแบบนี้', s.pre);
+    return;
+  }
+  cur = found[found.length - 1];
+  let html = '';
+  if (found.length === 2) {
+    html += `<p class="via"><b>${esc(found[0])}</b> เป็นรูปผันของ <b>${esc(found[1])}</b></p>` + entryHTML(found[1], true) +
+      `<div class="block"><h3>ความหมายของ “${esc(found[0])}” โดยตรง</h3>${entryHTML(found[0], false)}</div>`;
+  } else if (found[0] !== q) {
+    html += `<p class="via"><b>${esc(q)}</b> เป็นรูปผันของ <b>${esc(found[0])}</b></p>` + entryHTML(found[0], true);
+  } else {
+    html += entryHTML(found[0], true);
+  }
+  // Phrasal verbs and idioms that start with this word
+  const ph = new Set();
+  for (const w of found) for (const p of (PHR[w] || [])) ph.add(p);
+  html += chips('กริยาวลีและสำนวนที่เกี่ยวข้อง', [...ph].slice(0, 30));
+  res.innerHTML = html;
+  // Only count it in history once the word has stayed on screen for a moment
+  histTimer = setTimeout(() => addHist(cur), 1200);
+}
+
+function firstTh(w) { return W[w] ? W[w][1][0][1] : ''; }
+
+function addHist(w) {
+  const i = hist.findIndex(x => x.w === w);
+  const item = i >= 0 ? hist.splice(i, 1)[0] : {w, n: 0};
+  item.n++; item.t = Date.now();
+  hist.unshift(item); hist = hist.slice(0, 300);
+  save('jp_hist', hist); if (tab === 'h') drawList();
+}
+
+function toggleSave(w) {
+  const i = saved.findIndex(x => x.w === w);
+  if (i >= 0) saved.splice(i, 1); else saved.unshift({w, t: Date.now()});
+  save('jp_saved', saved); render($('q').value); drawList();
+}
+
+function drawList() {
+  const arr = tab === 'h' ? hist : saved;
+  $('tH').setAttribute('aria-selected', tab === 'h'); $('tS').setAttribute('aria-selected', tab === 's');
+  $('wipe').dataset.armed = '';
+  $('wipe').textContent = 'ล้างรายการ';
+  if (!arr.length) { $('list').innerHTML = `<li class="note">${tab === 'h' ? 'คำที่ค้นจะแสดงที่นี่ พร้อมจำนวนครั้งที่เจอ' : 'กด ☆ ข้างคำเพื่อเก็บไว้ทบทวน'}</li>`; return; }
+  $('list').innerHTML = arr.map(x => `<li><button class="go" data-go="${esc(x.w)}"><span>${esc(x.w)}${x.n > 1 ? ` <small>×${x.n}</small>` : ''}</span><span>${esc(firstTh(x.w))}</span></button>
+    <button class="x" data-del="${esc(x.w)}" aria-label="ลบ">✕</button></li>`).join('');
+}
+
+function go(w) { $('q').value = w; render(w); window.scrollTo({top: 0, behavior: 'smooth'}); }
+
+// Events
+$('q').addEventListener('input', e => { clearTimeout(typeTimer); typeTimer = setTimeout(() => render(e.target.value), 300); });
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(typeTimer); render(e.target.value); e.target.blur(); } });
+$('q').addEventListener('focus', e => setTimeout(() => e.target.select(), 0));
+$('clr').addEventListener('click', () => { $('q').value = ''; render(''); $('q').focus(); });
+$('tH').addEventListener('click', () => { tab = 'h'; drawList(); });
+$('tS').addEventListener('click', () => { tab = 's'; drawList(); });
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.go) go(t.dataset.go);
+  else if (t.dataset.star) toggleSave(t.dataset.star);
+  else if (t.dataset.del) {
+    const k = tab === 'h' ? 'jp_hist' : 'jp_saved';
+    const arr = (tab === 'h' ? hist : saved).filter(x => x.w !== t.dataset.del);
+    if (tab === 'h') hist = arr; else saved = arr;
+    save(k, arr); drawList(); if (tab === 's') render($('q').value);
+  } else if (t.dataset.say) {
+    try { const u = new SpeechSynthesisUtterance(t.dataset.say); u.lang = 'en-US'; u.rate = .9; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (err) {}
+  }
+});
+$('copy').addEventListener('click', async () => {
+  const arr = tab === 'h' ? hist : saved;
+  const txt = arr.map(x => `${x.w} — ${firstTh(x.w)}`).join('\n');
+  try { await navigator.clipboard.writeText(txt); $('copy').textContent = 'คัดลอกแล้ว'; } catch (err) { $('copy').textContent = 'คัดลอกไม่ได้'; }
+  setTimeout(() => $('copy').textContent = 'คัดลอกรายการ', 1500);
+});
+// Two-tap confirm instead of a blocking confirm() dialog
+$('wipe').addEventListener('click', () => {
+  const b = $('wipe');
+  if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'แตะอีกครั้งเพื่อยืนยัน'; return; }
+  if (tab === 'h') { hist = []; save('jp_hist', hist); } else { saved = []; save('jp_saved', saved); render($('q').value); }
+  drawList();
+});
+
+// Load the dictionary with a byte-count progress bar
+async function boot() {
+  try {
+    const r = await fetch('data.json');
+    const total = 9600000, reader = r.body.getReader(), parts = [];
+    let got = 0;
+    for (;;) {
+      const {done, value} = await reader.read(); if (done) break;
+      parts.push(value); got += value.length;
+      $('lbar').style.width = Math.min(98, got / total * 100) + '%';
+      $('lmsg').textContent = `กำลังโหลดคลังคำศัพท์… ${(got / 1048576).toFixed(1)} MB`;
+    }
+    const data = JSON.parse(await new Blob(parts).text());
+    W = data.w; F = data.f; KEYS = Object.keys(W);
+    for (const k of KEYS) {
+      const sp = k.indexOf(' ');
+      if (sp > 0) (PHR[k.slice(0, sp)] ||= []).push(k);
+    }
+    // Short phrases (give up, give in) first, long idioms last
+    const nw = s => s.split(' ').length;
+    for (const k in PHR) PHR[k].sort((a, b) => nw(a) - nw(b) || a.localeCompare(b));
+    $('loading').hidden = true; $('app').hidden = false;
+    render($('q').value); drawList();
+  } catch (err) {
+    $('lmsg').textContent = 'โหลดคลังคำศัพท์ไม่สำเร็จ ลองเปิดหน้านี้ใหม่อีกครั้ง';
+  }
+}
+boot();
+
+// Offline support where the host allows a service worker
+try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (err) {}
+}
+</script>
+</body>
+</html>
